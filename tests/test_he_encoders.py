@@ -2,10 +2,10 @@ import unittest,sys
 from pathlib import Path
 import torch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from vipmae_final.features.he_encoders import extract_he_features,HOPTIMUS_MEAN,HOPTIMUS_STD
+from spmae.features.he_encoders import extract_he_features,HOPTIMUS_MEAN,HOPTIMUS_STD
 class Fake(torch.nn.Module):
  def __init__(self,n=261):
-  super().__init__();self.n=n;self._vipmae_he_metadata={'name':'hoptimus0','mean':list(HOPTIMUS_MEAN),'std':list(HOPTIMUS_STD)};self.received=None
+  super().__init__();self.n=n;self._spmae_he_metadata={'name':'hoptimus0','mean':list(HOPTIMUS_MEAN),'std':list(HOPTIMUS_STD)};self.received=None
  def forward_features(self,x):
   self.received=x;return torch.arange(self.n,dtype=torch.float32)[None,:,None].expand(x.shape[0],self.n,1536)
 class EncoderContracts(unittest.TestCase):

@@ -9,6 +9,6 @@ These scripts evaluate cell labels from per-cell spatial-protein profiles. They 
 3. Extract within-region marker means from measured or predicted protein channels.
 4. Fit the class-balanced classifier on training cells, choose regularization on validation cells, then score the locked test cells with `phenotype.py`.
 
-Set `VIPMAE_PROJECT_ROOT` to the repository root when running scripts from another working directory. Pass all manifests, annotations, arrays, checkpoints, and output locations as command-line arguments or local configuration values. Keep those files outside version control.
+Set `SPMAE_PROJECT_ROOT` to the repository root when running scripts from another working directory. Pass all manifests, annotations, arrays, checkpoints, and output locations as command-line arguments or local configuration values. Keep those files outside version control.
 
 The HNSCC cell regions are estimated from the nuclear channel and matched to user-provided phenotype annotations. Inspect the resulting region-to-label matches before interpreting metrics.

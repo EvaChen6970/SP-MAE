@@ -10,7 +10,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 def main():
-    parser = argparse.ArgumentParser(description="Run configured ViP-MAE inference")
+    parser = argparse.ArgumentParser(description="Run configured SP-MAE inference")
     parser.add_argument("--config", required=True)
     parser.add_argument("args", nargs=argparse.REMAINDER, help="Arguments forwarded after --")
     options = parser.parse_args()

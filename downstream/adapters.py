@@ -8,7 +8,7 @@ from torch import nn
 from torch.nn import functional as F
 from common import *
 BASE=ROOT/'benchmarks/baselines'
-for p in [BASE,ROOT/'src',Path(os.environ.get('VIPMAE_EXTERNAL_REPO', str(ROOT / 'src')))]:
+for p in [BASE,ROOT/'src',Path(os.environ.get('SPMAE_EXTERNAL_REPO', str(ROOT / 'src')))]:
     if str(p) not in sys.path:sys.path.insert(0,str(p))
 
 def resize(x,size):return F.interpolate(x,size=(size,size),mode='bilinear',align_corners=False)
@@ -20,7 +20,7 @@ def load_weights(path):
 def foundation_args(project):
     a=SimpleNamespace(**project['foundation'])
     # Existing adapter supplies equivalent PyTorch SDPA if flash_attn is absent.
-    from export_vipmae_candidates import install_flash_attn_fallback
+    from export__KEEP_SPMAE_CANDIDATES__ import install_flash_attn_fallback
     install_flash_attn_fallback()
     sys.path.insert(0,a.virtues_root)
     return a
@@ -55,11 +55,11 @@ class Adapter:
         for phase in SPLITS:
             if set(recorded[phase])!=set(cfg['split_samples'][phase]):raise ValueError('Checkpoint split differs from locked reference: '+phase)
         self.split_verified=True
-        if kind=='vipmae':
-            if self.panel!=cfg['panel']:raise ValueError('ViP-MAE panel not equal to locked run panel')
-            from vipmae_final.training import runner_base as runner
-            from vipmae_final.features.foundation_models import load_virtues,load_uni2h
-            from vipmae_final.models.histology_proteomics import HistologyProteomicsModel
+        if kind=='spmae':
+            if self.panel!=cfg['panel']:raise ValueError('SP-MAE panel not equal to locked run panel')
+            from spmae.training import runner_base as runner
+            from spmae.features.foundation_models import load_virtues,load_uni2h
+            from spmae.models.histology_proteomics import HistologyProteomicsModel
             self.fargs=foundation_args(self.project);runner.PANEL=self.panel
             runner.ALIASES.update({'cd3e':['cd3e','cd3'],'vim':['vim','vimentin'],'pdpn':['pdpn','podoplanin']})
             pairs=runner.resolve_virtues_markers(self.fargs);self.vi=[i for i,_ in pairs]
@@ -67,7 +67,7 @@ class Adapter:
             self.virtues,self.chids=load_virtues(self.fargs,device,[n for _,n in pairs])
             self.fargs.he_backbone=self.ckcfg.get('he_backbone','uni2h')
             self.fargs.hoptimus_checkpoint=self.ckcfg.get('he_encoder',{}).get('checkpoint',os.environ.get('HOPTIMUS0_CHECKPOINT'))
-            from vipmae_final.features.he_encoders import load_he_encoder
+            from spmae.features.he_encoders import load_he_encoder
             self.he_model,_=load_he_encoder(self.fargs,device)
             self.model=HistologyProteomicsModel(len(self.panel),256,6,8,he_feature_dim=1536,sp_feature_dim=512)
             self.model.load_state_dict(state,strict=True);self.support=[0,0,224,224]
@@ -96,7 +96,7 @@ class Adapter:
             from miphei_virtues import VisibleSP
             if self.ckcfg.get('architecture_version')!='miphei_virtues_conditioned_v1':raise ValueError('Unsupported MIPHEI architecture')
             self.fargs=foundation_args(self.project)
-            aligned=self.ckcfg.get('training_protocol')=='vipmae_aligned_miphei_loss_v1'
+            aligned=self.ckcfg.get('training_protocol')=='spmae_aligned_miphei_loss_v1'
             self.aligned=aligned
             modes={'requested':self.vis}
             self.sp=VisibleSP(self.fargs,device,self.panel,modes,include_all_markers=aligned)
@@ -117,9 +117,9 @@ class Adapter:
     @torch.inference_mode()
     def predict(self,row,he,raw,capture=False):
         d=self.device;h=torch.from_numpy(he)[None].to(d)
-        if self.kind=='vipmae':
-            from vipmae_final.features.he_encoders import extract_he_features
-            from vipmae_final.training.runner_base import online_sp_features_batch
+        if self.kind=='spmae':
+            from spmae.features.he_encoders import extract_he_features
+            from spmae.training.runner_base import online_sp_features_batch
             rr=reference_raw(self.cfg,row,raw);q=reference_q(self.cfg,row['sample']);scaled=np.clip(rr/q[:,None,None],0,1)*255
             visible=torch.zeros((1,len(self.panel)),dtype=torch.bool,device=d);visible[:,self.vis]=True
             if self.vis:
@@ -178,7 +178,7 @@ class Adapter:
                 'q999':scale.flatten().float().cpu().numpy(),
                 'panel':np.asarray(self.panel),
                 'fov_in_cache':np.asarray(self.support,dtype=np.int64),
-                'native_output_kind':np.asarray({'vipmae':'linear_IF_logits','gigatime':'pre_sigmoid_logits','rosie':'stride8_local_vectors_in_yx_order','miphei':'tanh_IF_output'}[self.kind])}
+                'native_output_kind':np.asarray({'spmae':'linear_IF_logits','gigatime':'pre_sigmoid_logits','rosie':'stride8_local_vectors_in_yx_order','miphei':'tanh_IF_output'}[self.kind])}
         raw_pred=(values*scale)[:,self.common_ids]
         if self.support[2]==128:raw_pred=resize(raw_pred,128)
         else:raw_pred=raw_pred[:,:,48:176,48:176]

@@ -10,7 +10,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 def main():
-    parser = argparse.ArgumentParser(description="Train a configured ViP-MAE dataset workflow")
+    parser = argparse.ArgumentParser(description="Train a configured SP-MAE dataset workflow")
     parser.add_argument("--config", required=True)
     parser.add_argument("args", nargs=argparse.REMAINDER, help="Arguments forwarded after --")
     options = parser.parse_args()

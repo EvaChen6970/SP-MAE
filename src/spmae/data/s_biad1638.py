@@ -18,18 +18,18 @@ import tifffile
 import torch
 import zarr
 
-from vipmae_final.training import runner_base as runner
+from spmae.training import runner_base as runner
 
-ROOT = Path(os.environ.get("VIPMAE_HNSCC_ROOT", "data/hnscc"))
-MANIFEST = Path(os.environ.get("VIPMAE_HNSCC_MANIFEST", str(ROOT / "manifest.json")))
-BM_ROOT = Path(os.environ.get("VIPMAE_BM_ROOT", "cache/empty_bm"))
-CRC_ROOT = Path(os.environ.get("VIPMAE_CRC_ROOT", "cache/empty_crc"))
-CRC_MANIFEST = Path(os.environ.get("VIPMAE_CRC_MANIFEST", "cache/empty_crc_manifest.json"))
+ROOT = Path(os.environ.get("SPMAE_HNSCC_ROOT", "data/hnscc"))
+MANIFEST = Path(os.environ.get("SPMAE_HNSCC_MANIFEST", str(ROOT / "manifest.json")))
+BM_ROOT = Path(os.environ.get("SPMAE_BM_ROOT", "cache/empty_bm"))
+CRC_ROOT = Path(os.environ.get("SPMAE_CRC_ROOT", "cache/empty_crc"))
+CRC_MANIFEST = Path(os.environ.get("SPMAE_CRC_MANIFEST", "cache/empty_crc_manifest.json"))
 SOURCE_MANIFEST = MANIFEST
 OUTPUT_DIR = None
 PATCH = 224
-SKIP_SAMPLES = {x for x in os.environ.get("VIPMAE_SKIP_SAMPLES", "").split(",") if x}
-STATS_CACHE = Path(os.environ.get("VIPMAE_STATS_CACHE", "cache/hnscc_statistics"))
+SKIP_SAMPLES = {x for x in os.environ.get("SPMAE_SKIP_SAMPLES", "").split(",") if x}
+STATS_CACHE = Path(os.environ.get("SPMAE_STATS_CACHE", "cache/hnscc_statistics"))
 STATS_CACHE_VERSION = 1
 PANEL = ['DAPI/Hoechst', 'aSMA', 'CD11b', 'CD11C', 'CD138', 'CD15', 'CD16', 'CD163', 'CD20', 'CD206', 'CD21', 'CD25', 'CD3', 'CD31', 'CD34', 'CD38', 'CD4', 'CD45', 'CD45RA', 'CD45RO', 'CD56', 'CD68', 'CD69', 'CD73', 'CD8', 'CD90', 'CollagenIV', 'CXCL12', 'EGFR', 'FAP', 'FoxP3', 'GranzymeB', 'HLA-DR', 'ICOS', 'IDO1', 'IL-10', 'Ki67', 'LAG3', 'MMP9', 'PD1', 'PDGFRb', 'PD-L1', 'PDPN', 'Periostin', 'TCRgd', 'Vimentin']
 VISIBLE_FIXED = ["CD45", "CD3", "CD4", "CD8"]
@@ -38,7 +38,7 @@ TRAIN_ITEMS, VAL_ITEMS, TEST_ITEMS = [], [], []
 STATS = None
 SOURCE_MAPS = {}
 ARRAY_CACHE = {}
-PATCH_CACHE_ROOT = Path(os.environ["VIPMAE_PATCH_CACHE"]) if os.environ.get("VIPMAE_PATCH_CACHE") else None
+PATCH_CACHE_ROOT = Path(os.environ["SPMAE_PATCH_CACHE"]) if os.environ.get("SPMAE_PATCH_CACHE") else None
 PATCH_CACHE_INDEX = {}
 PATCH_CACHE_ARRAYS = {}
 
@@ -346,7 +346,7 @@ def split_by_patch_count(items, seed, val_fraction, test_fraction):
 def load_hnscc_manifest():
     manifest = json.loads(SOURCE_MANIFEST.read_text())
     info = manifest["datasets"]["S-BIAD1638"]
-    sample_prefix = os.environ.get("VIPMAE_SAMPLE_PREFIX", "")
+    sample_prefix = os.environ.get("SPMAE_SAMPLE_PREFIX", "")
     info["patches"] = [row for row in info["patches"]
                        if not sample_prefix or row["sample"].startswith(sample_prefix)]
     metadata = manifest.setdefault("metadata", {})
@@ -444,7 +444,7 @@ def main():
     runner.build_crc_items = build_items; runner.build_bm_items = lambda _m: []; runner.split_by_sample = split_fixed; runner.MultiPatchDataset = GliomaDataset
     runner.estimate_stats = estimate_stats
     ORIGINAL_RESOLVER = runner.resolve_virtues_markers; runner.resolve_virtues_markers = resolve_virtues
-    from vipmae_final.training import objectives as loss_module
+    from spmae.training import objectives as loss_module
     global LOSS_WEIGHTS
     variance = np.mean([np.square(v["target_std"]) for v in STATS.values()], axis=0)
     inv = 1.0 / np.maximum(variance, 1e-6)

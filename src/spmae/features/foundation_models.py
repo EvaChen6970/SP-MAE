@@ -35,7 +35,7 @@ def setup_lora(model, rank, alpha, dropout):
 
 
 def load_virtues(args, device, marker_names):
-    sys.path.insert(0, args.vipmae_repo)
+    sys.path.insert(0, args.spmae_repo)
     sys.path.insert(0, args.virtues_root)
     from extract_virtues_features import build_model, read_map
     from virtues.utils.utils import load_marker_embedding_dict, load_marker_embeddings

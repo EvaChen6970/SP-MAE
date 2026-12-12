@@ -20,7 +20,7 @@ def main():
   exclusions.append({'sample':excluded,'split':'train','reason':'Source TIFF 10508x8925 differs from QuPath 10828x9106; coordinate transform unverified; no validation/test exclusion'})
  for sample in sorted(samples):
   if sample in a.exclude_train_sample:continue
-  aliases=json.loads(os.environ.get('VIPMAE_SAMPLE_ALIASES','{}'));name=aliases.get(sample.removesuffix('.ome'),sample.removesuffix('.ome'));source=qupath_dir/(name+'.geojson');auditfile=source.with_suffix('.export.json')
+  aliases=json.loads(os.environ.get('SPMAE_SAMPLE_ALIASES','{}'));name=aliases.get(sample.removesuffix('.ome'),sample.removesuffix('.ome'));source=qupath_dir/(name+'.geojson');auditfile=source.with_suffix('.export.json')
   if not auditfile.exists():raise FileNotFoundError(auditfile)
   export=load_json(auditfile);features=load_json(source)['features'];labels=authors[authors['sample']==name].copy()
   if labels.cell_id.duplicated().any():raise ValueError('Duplicate author UUID')
@@ -68,6 +68,6 @@ def main():
   audit={'sample':sample,'author_sample':name,'image_shape':list(dims),'source':str(source),'uuid_matched':len(features),'uuid_match_fraction':1.,'centroid_calibration':'author x in micrometers; author y inverted; QuPath native source pixels','max_centroid_error_pixels':float(max(errs)),'median_centroid_error_pixels':float(np.median(errs)),'source_sha256':sha256(source),'author_class_counts':counts,'retained_cells':len(used),'patches_with_cells':patchcount,'overlapping_polygon_ids':len(bad_total)}
   audits.append(audit);print(json.dumps(audit),flush=True)
  write_csv(out/'cells.csv',metadata,fields=['dataset','sample','split','patch_id','cell_id','author_cell_uuid','label','mask_path'])
- save_json(out/'mask_qc.json',{'qc':audits,'excluded_training_samples':exclusions,'support':[48,48,128,128],'provenance':'Author-provided QuPath cell polygons joined to phenotype labels by exact cell identifier','author_labels_sha256':sha256(labels_csv),'coordinate_reviewed':True,'cell_count':len(metadata),'boundary_policy':'whole polygon inside common support, pixel-center rasterization, overlapping cells excluded','source_aliases_supplied_at_runtime':bool(os.environ.get('VIPMAE_SAMPLE_ALIASES'))})
+ save_json(out/'mask_qc.json',{'qc':audits,'excluded_training_samples':exclusions,'support':[48,48,128,128],'provenance':'Author-provided QuPath cell polygons joined to phenotype labels by exact cell identifier','author_labels_sha256':sha256(labels_csv),'coordinate_reviewed':True,'cell_count':len(metadata),'boundary_policy':'whole polygon inside common support, pixel-center rasterization, overlapping cells excluded','source_aliases_supplied_at_runtime':bool(os.environ.get('SPMAE_SAMPLE_ALIASES'))})
  print('COMPLETE',len(metadata),flush=True)
 if __name__=='__main__':main()

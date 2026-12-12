@@ -8,12 +8,12 @@ import zarr
 import torch
 
 REPO=str(Path(__file__).resolve().parents[1] / 'src')
-ROOT=os.environ.get('VIPMAE_BM_MANIFEST_ROOT', 'data/bone_marrow')
+ROOT=os.environ.get('SPMAE_BM_MANIFEST_ROOT', 'data/bone_marrow')
 def option(name, default):
     return sys.argv[sys.argv.index(name)+1] if name in sys.argv else default
 RUN=Path(option('--out','runs/bone_marrow'))
-PATCH_ROOT=Path(os.environ.get('VIPMAE_PATCH_CACHE','cache/bone_marrow'))
-LEGACY=Path(os.environ.get('VIPMAE_REFERENCE_RUN','runs/reference'))
+PATCH_ROOT=Path(os.environ.get('SPMAE_PATCH_CACHE','cache/bone_marrow'))
+LEGACY=Path(os.environ.get('SPMAE_REFERENCE_RUN','runs/reference'))
 
 MANIFEST_SRC=Path(ROOT+'/manifest.json')
 CACHE=RUN/'manifest_cache'; CACHE.mkdir(parents=True,exist_ok=True)
@@ -32,7 +32,7 @@ for sample,rows in by_sample.items():
 (CACHE/'manifest.json').write_text(json.dumps(bm_manifest))
 
 sys.path.insert(0,REPO)
-from vipmae_final.training import runner_base as mod
+from spmae.training import runner_base as mod
 base=mod
 
 # Retain the checkpoint's exact 54 output positions, including nuclear channel 0.
@@ -65,7 +65,7 @@ print(json.dumps({'patch_cache':str(PATCH_ROOT),'patches':len(patch_index),'outp
 mod.PANEL=PANEL; base.PANEL=PANEL
 mod.BM_ROOT=CACHE
 mod.load_bm_mpp=lambda sample,source: 0.5
-mod.BM_SOURCE=Path(os.environ.get('VIPMAE_BM_SOURCE', 'data/bone_marrow/source'))
+mod.BM_SOURCE=Path(os.environ.get('SPMAE_BM_SOURCE', 'data/bone_marrow/source'))
 EMPTY_CRC=CACHE/'empty_crc_manifest.json'
 EMPTY_CRC.write_text(json.dumps({'metadata':{'target_pixel_size_um':0.5,'source_pixel_size_um':0.5},'subsets':{}}))
 
@@ -156,7 +156,7 @@ def estimate_stats(items,bm_manifest,maps,out_path,seed,**kwargs):
 mod.estimate_stats=estimate_stats
 
 # Replace the imported loss function used inside train_s main.
-from vipmae_final.training import objectives as lossmod
+from spmae.training import objectives as lossmod
 def weighted_mse(logits,target,supervised,_weights):
     global BM_WEIGHTS
     if BM_WEIGHTS is None:

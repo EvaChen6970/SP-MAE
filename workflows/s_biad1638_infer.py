@@ -5,9 +5,9 @@ import numpy as np
 import torch
 REPO = Path(__file__).resolve().parents[1] / 'src'
 if str(REPO) not in sys.path: sys.path.insert(0, str(REPO))
-from vipmae_final.data import s_biad1638 as ev
-from vipmae_final.data import s_biad1638 as task
-from vipmae_final.training import runner_base as runner
+from spmae.data import s_biad1638 as ev
+from spmae.data import s_biad1638 as task
+from spmae.training import runner_base as runner
 
 def pcc(a, b):
     a = np.asarray(a, float).ravel(); b = np.asarray(b, float).ravel()
@@ -23,7 +23,7 @@ def main():
     if state.get('config', {}).get('panel') != task.PANEL: raise RuntimeError('checkpoint panel mismatch')
     if state.get('config', {}).get('seed') != split.get('seed'): raise RuntimeError('checkpoint seed mismatch')
     # Initialize the Final dataset globals and the completed local SSD patch cache.
-    task.MANIFEST = Path(os.environ.get('VIPMAE_HNSCC_MANIFEST','data/hnscc/manifest.json'))
+    task.MANIFEST = Path(os.environ.get('SPMAE_HNSCC_MANIFEST','data/hnscc/manifest.json'))
     task.OUTPUT_DIR = run
     manifest = task.load_manifest()
     task.ALL_ITEMS = task.make_items(manifest)
@@ -32,13 +32,13 @@ def main():
     task.STATS = json.loads((run / 'train_stats.json').read_text())
     runner.PANEL = task.PANEL
     class EvalArgs:
-        vipmae_repo = os.environ.get('VIPMAE_EXTERNAL_REPO', str(Path(__file__).resolve().parents[1] / 'src'))
+        spmae_repo = os.environ.get('SPMAE_EXTERNAL_REPO', str(Path(__file__).resolve().parents[1] / 'src'))
         virtues_root = os.environ.get('VIRTUES_ROOT')
         virtues_config = os.environ.get('VIRTUES_CONFIG')
         virtues_weights = os.environ.get('VIRTUES_WEIGHTS')
         marker_map = os.environ.get('VIRTUES_MARKER_MAP')
         marker_embeddings = os.environ.get('VIRTUES_MARKER_EMBEDDINGS')
-        virtues_cache = os.environ.get('VIPMAE_VIRTUES_CACHE','.cache/vipmae/virtues')
+        virtues_cache = os.environ.get('SPMAE_VIRTUES_CACHE','.cache/spmae/virtues')
         uni2h_checkpoint = os.environ.get('UNI2H_CHECKPOINT')
         lora_rank = 0
         lora_alpha = 16.0
@@ -56,8 +56,8 @@ def main():
     if sorted({x['sample'] for x in test})!=sorted(test_names): raise RuntimeError('test sample list mismatch')
     pairs=runner.resolve_virtues_markers(EvalArgs); indices=[i for i,_ in pairs]
     device=torch.device(args.device if torch.cuda.is_available() else 'cpu')
-    from vipmae_final.features.foundation_models import extract_uni2h, load_uni2h, load_virtues
-    from vipmae_final.models.histology_proteomics import HistologyProteomicsModel
+    from spmae.features.foundation_models import extract_uni2h, load_uni2h, load_virtues
+    from spmae.models.histology_proteomics import HistologyProteomicsModel
     virtues,channel_ids=load_virtues(EvalArgs,device,[n for _,n in pairs]); he_model,_=load_uni2h(EvalArgs,device)
     model=HistologyProteomicsModel(len(task.PANEL),256,6,8,he_feature_dim=1536,sp_feature_dim=512).to(device)
     model.load_state_dict(state['model'],strict=True); model.eval(); he_model.eval()

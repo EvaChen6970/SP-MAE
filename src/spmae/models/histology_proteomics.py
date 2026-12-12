@@ -4,8 +4,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from vipmae_final.models.vipmae.blocks import _ConvGN, _FPNBlock
-from vipmae_final.models.vipmae.base import BaseProteomicsModel
+from spmae.models.spmae.blocks import _ConvGN, _FPNBlock
+from spmae.models.spmae.base import BaseProteomicsModel
 
 
 class ResidualRefine(nn.Module):

@@ -1,12 +1,12 @@
 dataset:
   name: glioma
-  manifest: ${VIPMAE_GLIOMA_MANIFEST}
-  patch_cache: ${VIPMAE_PATCH_CACHE}
+  manifest: ${SPMAE_GLIOMA_MANIFEST}
+  patch_cache: ${SPMAE_PATCH_CACHE}
 model:
   name: HistologyProteomicsModel
   visible_markers: [CD45, CD3, CD4, CD8]
 training:
-  workflow: src/vipmae_final/data/glioma.py
+  workflow: src/spmae/data/glioma.py
   batch_size: 1
   init_mode: random
 inference:

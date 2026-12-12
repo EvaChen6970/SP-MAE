@@ -4,21 +4,21 @@ import os, argparse,csv,hashlib,io,json,sys
 from pathlib import Path
 import numpy as np
 import torch
-REPO=str(Path(__file__).resolve().parents[1] / 'src'); CODE=os.environ.get('VIPMAE_EXTERNAL_REPO', REPO)
+REPO=str(Path(__file__).resolve().parents[1] / 'src'); CODE=os.environ.get('SPMAE_EXTERNAL_REPO', REPO)
 for p in (REPO,CODE):
  if p not in sys.path:sys.path.insert(0,p)
-from vipmae_final.data import glioma as task
-from vipmae_final.training import runner_base as runner
-from vipmae_final.features.foundation_models import load_virtues,load_uni2h,extract_uni2h
-from vipmae_final.models.histology_proteomics import HistologyProteomicsModel
+from spmae.data import glioma as task
+from spmae.training import runner_base as runner
+from spmae.features.foundation_models import load_virtues,load_uni2h,extract_uni2h
+from spmae.models.histology_proteomics import HistologyProteomicsModel
 class Args:
- vipmae_repo=CODE; virtues_root=os.environ.get('VIRTUES_ROOT'); virtues_config=os.environ.get('VIRTUES_CONFIG'); virtues_weights=os.environ.get('VIRTUES_WEIGHTS'); marker_map=os.environ.get('VIRTUES_MARKER_MAP'); marker_embeddings=os.environ.get('VIRTUES_MARKER_EMBEDDINGS'); virtues_cache=os.environ.get('VIPMAE_VIRTUES_CACHE','.cache/vipmae/virtues'); uni2h_checkpoint=os.environ.get('UNI2H_CHECKPOINT'); lora_rank=0; lora_alpha=16.; lora_dropout=.05
+ spmae_repo=CODE; virtues_root=os.environ.get('VIRTUES_ROOT'); virtues_config=os.environ.get('VIRTUES_CONFIG'); virtues_weights=os.environ.get('VIRTUES_WEIGHTS'); marker_map=os.environ.get('VIRTUES_MARKER_MAP'); marker_embeddings=os.environ.get('VIRTUES_MARKER_EMBEDDINGS'); virtues_cache=os.environ.get('SPMAE_VIRTUES_CACHE','.cache/spmae/virtues'); uni2h_checkpoint=os.environ.get('UNI2H_CHECKPOINT'); lora_rank=0; lora_alpha=16.; lora_dropout=.05
 def pcc(a,b):
  a=np.asarray(a,float).ravel();b=np.asarray(b,float).ravel();a-=a.mean();b-=b.mean();d=np.sqrt(np.dot(a,a)*np.dot(b,b));return float(np.dot(a,b)/d) if np.isfinite(d) and d>1e-12 else 0.
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--run',required=True);ap.add_argument('--cache',default=os.environ.get('VIPMAE_PATCH_CACHE','cache/glioma'));ap.add_argument('--checkpoint',default=None);ap.add_argument('--out',required=True);ap.add_argument('--device',default='cuda:0');ap.add_argument('--mode',choices=['he-only','he4','he8','he12'],default='he4');ap.add_argument('--max-patches',type=int,default=None);ap.add_argument('--ablations',nargs='+',choices=['full','no_gate','no_query_attention','no_query_modulation'],default=['full','no_gate','no_query_attention','no_query_modulation']);a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--run',required=True);ap.add_argument('--cache',default=os.environ.get('SPMAE_PATCH_CACHE','cache/glioma'));ap.add_argument('--checkpoint',default=None);ap.add_argument('--out',required=True);ap.add_argument('--device',default='cuda:0');ap.add_argument('--mode',choices=['he-only','he4','he8','he12'],default='he4');ap.add_argument('--max-patches',type=int,default=None);ap.add_argument('--ablations',nargs='+',choices=['full','no_gate','no_query_attention','no_query_modulation'],default=['full','no_gate','no_query_attention','no_query_modulation']);a=ap.parse_args()
  run=Path(a.run);cache=Path(a.cache);split=json.loads((run/'split.json').read_text());ckpt=Path(a.checkpoint) if a.checkpoint else run/'best.pt';blob=ckpt.read_bytes();digest=hashlib.sha256(blob).hexdigest();state=torch.load(io.BytesIO(blob),map_location='cpu',weights_only=False)
- task.MANIFEST=Path(os.environ.get('VIPMAE_GLIOMA_MANIFEST','data/glioma/manifest.json'));manifest=task.load_manifest();task.ALL_ITEMS=task.make_items(manifest);task.SOURCE_MAPS=task.sample_maps(task.ALL_ITEMS);task.load_patch_cache(task.ALL_ITEMS);task.STATS=json.loads((run/'train_stats.json').read_text());runner.PANEL=task.PANEL
+ task.MANIFEST=Path(os.environ.get('SPMAE_GLIOMA_MANIFEST','data/glioma/manifest.json'));manifest=task.load_manifest();task.ALL_ITEMS=task.make_items(manifest);task.SOURCE_MAPS=task.sample_maps(task.ALL_ITEMS);task.load_patch_cache(task.ALL_ITEMS);task.STATS=json.loads((run/'train_stats.json').read_text());runner.PANEL=task.PANEL
  if state.get('config',{}).get('panel')!=task.PANEL:raise RuntimeError('checkpoint panel mismatch')
  pairs=runner.resolve_virtues_markers(Args);vi=[i for i,_ in pairs];n={'he-only':0,'he4':4,'he8':8,'he12':12}[a.mode];visible_indices=vi[:n];visible_names=[task.PANEL[i] for i in visible_indices];hidden_names=[m for i,m in enumerate(task.PANEL) if i not in visible_indices]
  test_samples=set(split['test_samples']);rows=[x for x in task.ALL_ITEMS if x['sample'] in test_samples]

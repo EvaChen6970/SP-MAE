@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vipmae-final"
+name = "spmae-final"
 version = "0.1.0"
-description = "Reproducible three-dataset ViP-MAE experiments"
+description = "Reproducible three-dataset SP-MAE experiments"
 requires-python = ">=3.10"
 dependencies = [
   "PyYAML>=6", "numpy", "pandas", "scipy", "scikit-learn", "joblib",

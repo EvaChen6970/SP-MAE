@@ -1,7 +1,7 @@
 dataset:
   name: bone_marrow
-  manifest: ${VIPMAE_BM_MANIFEST}
-  patch_cache: ${VIPMAE_PATCH_CACHE}
+  manifest: ${SPMAE_BM_MANIFEST}
+  patch_cache: ${SPMAE_PATCH_CACHE}
   target_mpp: 0.5
 model:
   name: HistologyProteomicsModel

@@ -1,4 +1,4 @@
-"""Explicit frozen pathology encoder dispatch for controlled ViP-MAE ablations."""
+"""Explicit frozen pathology encoder dispatch for controlled SP-MAE ablations."""
 from pathlib import Path
 import json,torch
 HOPTIMUS_MEAN=(0.707223,0.578729,0.703617)
@@ -9,7 +9,7 @@ def load_he_encoder(args,device):
     if name=='uni2h':
         from .foundation_models import load_uni2h
         model,targets=load_uni2h(args,device)
-        model._vipmae_he_metadata={'name':'uni2h','checkpoint':str(args.uni2h_checkpoint),'feature_dim':1536,'spatial_tokens':256,'prefix_tokens':9,'mean':[.485,.456,.406],'std':[.229,.224,.225],'frozen':not bool(args.lora_rank)}
+        model._spmae_he_metadata={'name':'uni2h','checkpoint':str(args.uni2h_checkpoint),'feature_dim':1536,'spatial_tokens':256,'prefix_tokens':9,'mean':[.485,.456,.406],'std':[.229,.224,.225],'frozen':not bool(args.lora_rank)}
         return model,targets
     if name!='hoptimus0':raise ValueError('Unknown HE backbone: '+name)
     if getattr(args,'lora_rank',0):raise ValueError('This H-Optimus ablation requires a fully frozen encoder')
@@ -23,12 +23,12 @@ def load_he_encoder(args,device):
     model.load_state_dict(state,strict=True);del state
     model=model.to(device).eval().requires_grad_(False)
     if model.num_prefix_tokens!=5 or model.num_features!=1536:raise ValueError('Unexpected H-Optimus token layout')
-    model._vipmae_he_metadata={'name':name,'checkpoint':str(path),'architecture':'vit_giant_patch14_reg4_dinov2','feature_dim':1536,'spatial_tokens':256,'prefix_tokens':5,'mean':list(HOPTIMUS_MEAN),'std':list(HOPTIMUS_STD),'frozen':True,'weights_loaded_strictly':True,'preprocessing_source':'bioptimus/H-optimus-0 official config.json'}
-    print(json.dumps({'event':'he_encoder_loaded',**model._vipmae_he_metadata,'parameters':sum(p.numel() for p in model.parameters())}),flush=True)
+    model._spmae_he_metadata={'name':name,'checkpoint':str(path),'architecture':'vit_giant_patch14_reg4_dinov2','feature_dim':1536,'spatial_tokens':256,'prefix_tokens':5,'mean':list(HOPTIMUS_MEAN),'std':list(HOPTIMUS_STD),'frozen':True,'weights_loaded_strictly':True,'preprocessing_source':'bioptimus/H-optimus-0 official config.json'}
+    print(json.dumps({'event':'he_encoder_loaded',**model._spmae_he_metadata,'parameters':sum(p.numel() for p in model.parameters())}),flush=True)
     return model,[]
 
 def extract_he_features(model,he,device,train_lora=False):
-    meta=getattr(model,'_vipmae_he_metadata',{'name':'uni2h'})
+    meta=getattr(model,'_spmae_he_metadata',{'name':'uni2h'})
     if meta['name']=='uni2h':
         from .foundation_models import extract_uni2h
         return extract_uni2h(model,he,device,train_lora)

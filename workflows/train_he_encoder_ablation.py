@@ -11,7 +11,7 @@ def main():
  if (out/'last.pt').exists() or (out/'best.pt').exists():raise FileExistsError('Use a new run directory; do not overwrite completed training')
  for path in [R/'src',R/'benchmarks/baselines']:
   if str(path) not in sys.path:sys.path.insert(0,str(path))
- from export_vipmae_candidates import install_flash_attn_fallback
+ from export__KEEP_SPMAE_CANDIDATES__ import install_flash_attn_fallback
  install_flash_attn_fallback()
  import torch
  if not torch.cuda.is_available():raise RuntimeError('CUDA required')
@@ -19,8 +19,8 @@ def main():
  status={'state':'RUNNING','dataset':a.dataset,'pid':os.getpid(),'gpu_uuid':os.environ.get('CUDA_VISIBLE_DEVICES'),'memory_fraction':a.memory_fraction,'started_unix':time.time(),'command_arguments':rest};(out/'run_status.json').write_text(json.dumps(status,indent=2));print(json.dumps(status),flush=True)
  sys.argv=[str(Path(__file__)),*rest]
  try:
-  if a.dataset=='hnscc':runpy.run_module('vipmae_final.data.s_biad1638',run_name='__main__')
-  elif a.dataset=='glioma':runpy.run_module('vipmae_final.data.glioma',run_name='__main__')
+  if a.dataset=='hnscc':runpy.run_module('spmae.data.s_biad1638',run_name='__main__')
+  elif a.dataset=='glioma':runpy.run_module('spmae.data.glioma',run_name='__main__')
   else:runpy.run_path(str(R/'workflows/bone_marrow_train.py'),run_name='__main__')
  except BaseException as exc:
   status.update(state='FAILED',error=str(exc),traceback=traceback.format_exc(),updated_unix=time.time());(out/'run_status.json').write_text(json.dumps(status,indent=2));raise

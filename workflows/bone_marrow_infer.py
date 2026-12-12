@@ -7,22 +7,22 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
-CODE = os.environ.get("VIPMAE_EXTERNAL_REPO", str(Path(__file__).resolve().parents[1] / "src"))
+CODE = os.environ.get("SPMAE_EXTERNAL_REPO", str(Path(__file__).resolve().parents[1] / "src"))
 FINAL_SRC = str(Path(__file__).resolve().parents[1] / "src")
 if FINAL_SRC not in sys.path: sys.path.insert(0, FINAL_SRC)
 if CODE not in sys.path: sys.path.insert(0, CODE)
-from vipmae_final.training import runner_base as runner
-from vipmae_final.features.foundation_models import load_virtues, load_uni2h, extract_uni2h
-from vipmae_final.models.histology_proteomics import HistologyProteomicsModel
+from spmae.training import runner_base as runner
+from spmae.features.foundation_models import load_virtues, load_uni2h, extract_uni2h
+from spmae.models.histology_proteomics import HistologyProteomicsModel
 
 class EvalArgs:
-    vipmae_repo = CODE
+    spmae_repo = CODE
     virtues_root = os.environ.get("VIRTUES_ROOT")
     virtues_config = os.environ.get("VIRTUES_CONFIG")
     virtues_weights = os.environ.get("VIRTUES_WEIGHTS")
     marker_map = os.environ.get("VIRTUES_MARKER_MAP")
     marker_embeddings = os.environ.get("VIRTUES_MARKER_EMBEDDINGS")
-    virtues_cache = os.environ.get("VIPMAE_VIRTUES_CACHE", ".cache/vipmae/virtues")
+    virtues_cache = os.environ.get("SPMAE_VIRTUES_CACHE", ".cache/spmae/virtues")
     uni2h_checkpoint = os.environ.get("UNI2H_CHECKPOINT")
     lora_rank = 0
     lora_alpha = 16.0
@@ -70,7 +70,7 @@ class CachedBMDataset(Dataset):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--run',required=True)
-    ap.add_argument('--cache',default=os.environ.get('VIPMAE_PATCH_CACHE','cache/bone_marrow'))
+    ap.add_argument('--cache',default=os.environ.get('SPMAE_PATCH_CACHE','cache/bone_marrow'))
     ap.add_argument('--checkpoint',default=None)
     ap.add_argument('--out',required=True)
     ap.add_argument('--device',default='cuda:0')

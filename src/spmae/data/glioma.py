@@ -17,13 +17,13 @@ import tifffile
 import torch
 import zarr
 
-from vipmae_final.training import runner_base as runner
+from spmae.training import runner_base as runner
 
-ROOT = Path(os.environ.get("VIPMAE_GLIOMA_ROOT", "data/glioma"))
-MANIFEST = Path(os.environ.get("VIPMAE_GLIOMA_MANIFEST", str(ROOT / "manifest.json")))
-BM_ROOT = Path(os.environ.get("VIPMAE_BM_ROOT", "cache/empty_bm"))
-CRC_ROOT = Path(os.environ.get("VIPMAE_CRC_ROOT", "cache/empty_crc"))
-CRC_MANIFEST = Path(os.environ.get("VIPMAE_CRC_MANIFEST", "cache/empty_crc_manifest.json"))
+ROOT = Path(os.environ.get("SPMAE_GLIOMA_ROOT", "data/glioma"))
+MANIFEST = Path(os.environ.get("SPMAE_GLIOMA_MANIFEST", str(ROOT / "manifest.json")))
+BM_ROOT = Path(os.environ.get("SPMAE_BM_ROOT", "cache/empty_bm"))
+CRC_ROOT = Path(os.environ.get("SPMAE_CRC_ROOT", "cache/empty_crc"))
+CRC_MANIFEST = Path(os.environ.get("SPMAE_CRC_MANIFEST", "cache/empty_crc_manifest.json"))
 PATCH = 224
 PANEL = ["DAPI/Hoechst", "CD45", "CD3", "CD4", "CD8",
          "CA9", "CD11C", "CD14", "CD163", "CD1C", "CD279", "CD31", "CD44",
@@ -39,7 +39,7 @@ SOURCE_MAPS = {}
 ARRAY_CACHE = {}
 
 
-CACHE_ROOT = Path(os.environ['VIPMAE_PATCH_CACHE']) if os.environ.get('VIPMAE_PATCH_CACHE') else None
+CACHE_ROOT = Path(os.environ['SPMAE_PATCH_CACHE']) if os.environ.get('SPMAE_PATCH_CACHE') else None
 CACHE_INDEX = {}
 CACHE_ARRAYS = {}
 CACHE_CHANNELS = {}
@@ -312,7 +312,7 @@ def main():
     runner.build_crc_items = build_items; runner.build_bm_items = lambda _m: []; runner.split_by_sample = split_fixed; runner.MultiPatchDataset = GliomaDataset
     runner.estimate_stats = estimate_stats
     ORIGINAL_RESOLVER = runner.resolve_virtues_markers; runner.resolve_virtues_markers = resolve_virtues
-    from vipmae_final.training import objectives as loss_module
+    from spmae.training import objectives as loss_module
     global LOSS_WEIGHTS
     variance = np.mean([np.square(v["target_std"]) for v in STATS.values()], axis=0)
     inv = 1.0 / np.maximum(variance, 1e-6)
@@ -322,7 +322,7 @@ def main():
     if CACHE_ROOT is not None:
         runner.crc_planes = lambda _path: np.zeros((43, 1, 1), dtype=np.uint8)
         runner.read_panel = lambda _path: list(PANEL) + ["H&E", "H&E"]
-    init_checkpoint = os.environ.get("VIPMAE_INIT_CHECKPOINT")
+    init_checkpoint = os.environ.get("SPMAE_INIT_CHECKPOINT")
     if init_checkpoint and "--init-checkpoint" not in sys.argv and "--resume" not in sys.argv:
         sys.argv += ["--init-checkpoint", init_checkpoint]
     if "--epochs" not in sys.argv: sys.argv += ["--epochs", "5", "--patience", "2"]

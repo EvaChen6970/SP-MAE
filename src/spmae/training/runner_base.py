@@ -26,10 +26,10 @@ PANEL = [
     "CD45RA", "CD79a", "PAX5", "CD44", "CD117", "CD123", "Podoplanin", "CD71",
     "Na-K-ATPase",
 ]
-CRC_ROOT = Path(os.environ.get("VIPMAE_CRC_ROOT", "data/crc"))
-CRC_MANIFEST = Path(os.environ.get("VIPMAE_CRC_MANIFEST", "data/crc/manifest.json"))
-BM_ROOT = Path(os.environ.get("VIPMAE_BM_ROOT", "data/bone_marrow"))
-BM_SOURCE = Path(os.environ.get("VIPMAE_BM_SOURCE", "data/bone_marrow/source"))
+CRC_ROOT = Path(os.environ.get("SPMAE_CRC_ROOT", "data/crc"))
+CRC_MANIFEST = Path(os.environ.get("SPMAE_CRC_MANIFEST", "data/crc/manifest.json"))
+BM_ROOT = Path(os.environ.get("SPMAE_BM_ROOT", "data/bone_marrow"))
+BM_SOURCE = Path(os.environ.get("SPMAE_BM_SOURCE", "data/bone_marrow/source"))
 TARGET_MPP = 0.5
 PATCH = 224
 
@@ -95,7 +95,7 @@ def load_maps(crc_root=CRC_ROOT, bm_source=BM_SOURCE):
         maps[subset] = {m: (0 if m == PANEL[0] else resolve(m, labels, subset)) for m in PANEL}
         # Hoechst plane 0 is the nuclear channel; protein plane indices remain their TIFF indices.
         maps[subset][PANEL[0]] = 0
-    group_dirs = json.loads(os.environ.get("VIPMAE_BM_GROUP_DIRS", '{"group_a":"group_a","group_b":"group_b"}'))
+    group_dirs = json.loads(os.environ.get("SPMAE_BM_GROUP_DIRS", '{"group_a":"group_a","group_b":"group_b"}'))
     for group, folder in group_dirs.items():
         labels = read_panel(Path(bm_source) / folder / "MarkerList.txt")
         if not labels or norm(labels[0]) not in aliases(PANEL[0]):
@@ -120,7 +120,7 @@ def mapping_report(maps, path: Path):
 
 
 def resolve_virtues_markers(args):
-    sys.path.insert(0, args.vipmae_repo)
+    sys.path.insert(0, args.spmae_repo)
     sys.path.insert(0, args.virtues_root)
     from extract_virtues_features import read_map
     from virtues.utils.utils import load_marker_embedding_dict
@@ -517,9 +517,9 @@ def main():
     ap.add_argument("--virtues-weights", default=os.environ.get("VIRTUES_WEIGHTS"))
     ap.add_argument("--marker-map", default=os.environ.get("VIRTUES_MARKER_MAP"))
     ap.add_argument("--marker-embeddings", default=os.environ.get("VIRTUES_MARKER_EMBEDDINGS"))
-    ap.add_argument("--virtues-cache", default=os.environ.get("VIPMAE_VIRTUES_CACHE", ".cache/vipmae/virtues"))
+    ap.add_argument("--virtues-cache", default=os.environ.get("SPMAE_VIRTUES_CACHE", ".cache/spmae/virtues"))
     ap.add_argument("--uni2h-checkpoint", default=os.environ.get("UNI2H_CHECKPOINT"))
-    ap.add_argument("--vipmae-repo", default=os.environ.get("VIPMAE_EXTERNAL_REPO"))
+    ap.add_argument("--spmae-repo", default=os.environ.get("SPMAE_EXTERNAL_REPO"))
     ap.add_argument("--lora-rank", type=int, default=0)
     ap.add_argument("--lora-alpha", type=float, default=16.0)
     ap.add_argument("--lora-dropout", type=float, default=0.05)
@@ -617,7 +617,7 @@ def main():
                                        "available": int(avail.sum()), "example": coords,
                                        "channel_names_count": len(read_panel(Path(args.crc_root) / f"{item['subset']}_hyperstacks" / "channelNames.txt")) if item["kind"] == "crc" else None}
         # Verify that unavailable and visible outputs receive no loss gradient.
-        from vipmae_final.training.objectives import loss
+        from spmae.training.objectives import loss
         loss_mask_check = {}
         for subset, mapping in maps.items():
             available = torch.tensor([mapping[m] is not None for m in PANEL], dtype=torch.bool)
@@ -680,18 +680,18 @@ def main():
         stats["all_items_sha256"] = stats_fingerprint
         stats["train_items_sha256"] = train_fingerprint
         stats_path.write_text(json.dumps(stats, indent=2))
-    from vipmae_final.features.foundation_models import load_virtues
-    from vipmae_final.models.histology_proteomics import HistologyProteomicsModel
-    from vipmae_final.training.objectives import loss, safe_pcc
+    from spmae.features.foundation_models import load_virtues
+    from spmae.models.histology_proteomics import HistologyProteomicsModel
+    from spmae.training.objectives import loss, safe_pcc
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
     # VirTues can encode only markers with registered embeddings; unavailable embeddings are never exposed as visible input.
     from virtues.utils.utils import load_marker_embedding_dict
     embedding_dict = load_marker_embedding_dict(args.marker_embeddings)
     virtues_names = [key for _, key in virtues_pairs]
     virtues, channel_ids_small = load_virtues(args, device, virtues_names)
-    from vipmae_final.features.he_encoders import load_he_encoder, extract_he_features
+    from spmae.features.he_encoders import load_he_encoder, extract_he_features
     he_model, _ = load_he_encoder(args, device)
-    he_metadata = he_model._vipmae_he_metadata
+    he_metadata = he_model._spmae_he_metadata
     (out / "he_encoder.json").write_text(json.dumps(he_metadata, indent=2))
     train_ds = MultiPatchDataset(train_items, bm_manifest, maps, stats, virtues_indices, True, args.seed,
                                  bm_root=args.bm_root, bm_source=args.bm_source)
@@ -736,9 +736,9 @@ def main():
         model.load_state_dict(current)
     
     trainable = [p for p in model.parameters() if p.requires_grad]
-    opt = torch.optim.AdamW(trainable, lr=float(os.environ.get("VIPMAE_LR", "1e-4")), weight_decay=float(os.environ.get("VIPMAE_WEIGHT_DECAY", ".05")))
+    opt = torch.optim.AdamW(trainable, lr=float(os.environ.get("SPMAE_LR", "1e-4")), weight_decay=float(os.environ.get("SPMAE_WEIGHT_DECAY", ".05")))
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs, eta_min=1e-6)
-    amp_name = os.environ.get("VIPMAE_AMP_DTYPE", "float16").lower()
+    amp_name = os.environ.get("SPMAE_AMP_DTYPE", "float16").lower()
     amp_dtype = torch.bfloat16 if amp_name in ("bf16", "bfloat16") else torch.float16
     scaler = torch.cuda.amp.GradScaler(enabled=device.type == "cuda" and amp_dtype == torch.float16)
     weights = torch.ones(len(PANEL), device=device)

@@ -2,7 +2,7 @@
 from pathlib import Path
 import csv, hashlib, json, re, os
 import numpy as np
-ROOT = Path(os.environ.get('VIPMAE_PROJECT_ROOT', str(Path(__file__).resolve().parents[1])))
+ROOT = Path(os.environ.get('SPMAE_PROJECT_ROOT', str(Path(__file__).resolve().parents[1])))
 SPLITS = ('train', 'validation', 'test')
 def load_json(p):
     return json.loads(Path(p).read_text())

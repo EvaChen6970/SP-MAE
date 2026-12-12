@@ -1,4 +1,4 @@
-# ViP-MAE
+# SP-MAE
 
 This repository contains the model, training and inference code, and the cell-phenotyping evaluation utilities used in the paper. It contains source code and example configuration only. It does not include tissue images, cell annotations, manifests with sample-level paths, trained checkpoints, foundation-model weights, or experiment outputs.
 
@@ -12,7 +12,7 @@ Foundation-model weights and their source repositories are distributed separatel
 
 Provide a paired H&E and spatial-protein manifest and patch cache using the formats consumed by the dataset adapters. Set the relevant paths in your shell or a local, untracked `.env` file. The example configurations use environment-variable placeholders and contain no machine-specific directories.
 
-Common variables are `VIPMAE_GLIOMA_MANIFEST`, `VIPMAE_HNSCC_MANIFEST`, `VIPMAE_BM_MANIFEST_ROOT`, `VIPMAE_PATCH_CACHE`, `VIPMAE_BM_ROOT`, `VIPMAE_BM_SOURCE`, `VIPMAE_CRC_ROOT`, and `VIPMAE_CRC_MANIFEST`. Use local split files for sample-level assignments; do not add manifests, annotation exports, or sample lists to this repository.
+Common variables are `SPMAE_GLIOMA_MANIFEST`, `SPMAE_HNSCC_MANIFEST`, `SPMAE_BM_MANIFEST_ROOT`, `SPMAE_PATCH_CACHE`, `SPMAE_BM_ROOT`, `SPMAE_BM_SOURCE`, `SPMAE_CRC_ROOT`, and `SPMAE_CRC_MANIFEST`. Use local split files for sample-level assignments; do not add manifests, annotation exports, or sample lists to this repository.
 
 ## Train and infer
 
@@ -21,7 +21,7 @@ python scripts/train.py --config configs/glioma.yaml -- --help
 python scripts/infer.py --config configs/glioma.yaml -- --run runs/your_run --out outputs/predictions
 ```
 
-Replace the example config with the cohort-specific config and provide the required local data, cache, and checkpoint paths. See `workflows/` and `src/vipmae_final/data/` for the supported data adapters.
+Replace the example config with the cohort-specific config and provide the required local data, cache, and checkpoint paths. See `workflows/` and `src/spmae/data/` for the supported data adapters.
 
 ## Cell phenotyping
 
