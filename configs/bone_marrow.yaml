@@ -1,0 +1,16 @@
+dataset:
+  name: bone_marrow
+  manifest: ${VIPMAE_BM_MANIFEST}
+  patch_cache: ${VIPMAE_PATCH_CACHE}
+  target_mpp: 0.5
+model:
+  name: HistologyProteomicsModel
+  output_panel: all_measured_markers
+  includes_dapi: true
+  visible_marker_modes: [4, 8, 12]
+training:
+  workflow: workflows/bone_marrow_train.py
+  batch_size: 2
+  init_mode: random
+inference:
+  workflow: workflows/bone_marrow_infer.py

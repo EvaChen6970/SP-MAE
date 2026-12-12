@@ -1,0 +1,13 @@
+numpy
+pandas
+scipy
+scikit-learn
+joblib
+torch
+torchvision
+timm
+tifffile
+opencv-python
+rdata
+# Foundation adapters require separately obtained model code and weights.
+# QuPath >=0.4 is needed only for exporting its original .qpdata cell objects.
